@@ -8,8 +8,8 @@
 | :--- | :--- | :--- | :--- |
 | **U0** | Repository scaffold, cross-agent manifests, `docs/decisions.md`, validator & CI, AIDLC docs | `completed` | `01fb1bf` |
 | **U1** | `laravel-php-style` | `completed` | `65755b8` |
-| **U2** | `laravel-architecture` | `completed` | *(recorded on commit)* |
-| **U3** | `laravel-requests-and-dtos` | `pending` | — |
+| **U2** | `laravel-architecture` | `completed` | `8f72f39` |
+| **U3** | `laravel-requests-and-dtos` | `completed` | *(recorded on commit)* |
 | **U4** | `laravel-enums-and-states` | `pending` | — |
 | **U5** | `laravel-eloquent` + `laravel-migrations` | `pending` | — |
 | **U6** | `laravel-defensive-sync` + `laravel-translatable-models` | `pending` | — |
