@@ -24,3 +24,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:21:00+09:00` **[U7 COMPLETE]** Validated `laravel-authorization` and `laravel-security-and-config` under `--strict` budget.
 - `2026-12-07T16:22:00+09:00` **[U8 START]** Authoring `skills/laravel-api-design/SKILL.md` and `skills/laravel-http-integrations/SKILL.md`.
 - `2026-12-07T16:23:00+09:00` **[U8 COMPLETE]** Validated `laravel-api-design` and `laravel-http-integrations` under `--strict` budget.
+- `2026-12-07T16:24:00+09:00` **[U9 START]** Authoring `skills/laravel-payments/SKILL.md` and `skills/laravel-queues-and-jobs/SKILL.md`.
+- `2026-12-07T16:25:00+09:00` **[U9 COMPLETE]** Validated `laravel-payments` and `laravel-queues-and-jobs` under `--strict` budget.
