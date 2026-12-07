@@ -46,3 +46,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T17:50:00+09:00` **[J0 COMPLETE]** Validated scaffold via `./scripts/validate-skills --strict --min-skills 23 --skip-ja`.
 - `2026-12-07T17:52:00+09:00` **[J1 START]** Translating 9 Foundation & Data `SKILL.ja.md` files (`laravel-php-style`, `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-enums-and-states`, `laravel-eloquent`, `laravel-migrations`, `laravel-defensive-sync`, `laravel-translatable-models`, `laravel-models-and-relationships`).
 - `2026-12-07T17:58:00+09:00` **[J1 COMPLETE]** Verified all 9 `SKILL.ja.md` twins have byte-identical code blocks and matching frontmatter names.
+- `2026-12-07T18:00:00+09:00` **[J2 START]** Translating 8 Security, API & Integration `SKILL.ja.md` files (`laravel-authorization`, `laravel-security-and-config`, `laravel-api-design`, `laravel-http-integrations`, `laravel-payments`, `laravel-queues-and-jobs`, `laravel-files-and-uploads`, `laravel-notifications-and-mail`).
+- `2026-12-07T18:05:00+09:00` **[J2 COMPLETE]** Verified all 8 `SKILL.ja.md` twins have byte-identical code blocks and matching frontmatter names.
