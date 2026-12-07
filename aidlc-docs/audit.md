@@ -10,3 +10,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:07:00+09:00` **[U0 COMPLETE]** Verified 5 cross-agent manifests and validator script via `python3 scripts/validate-skills --strict`.
 - `2026-12-07T16:08:00+09:00` **[U1 START]** Authoring `skills/laravel-php-style/SKILL.md`.
 - `2026-12-07T16:09:00+09:00` **[U1 COMPLETE]** Validated `laravel-php-style` under `--strict` budget.
+- `2026-12-07T16:10:00+09:00` **[U2 START]** Authoring `skills/laravel-architecture/SKILL.md`.
+- `2026-12-07T16:11:00+09:00` **[U2 COMPLETE]** Validated `laravel-architecture` under `--strict` budget.
