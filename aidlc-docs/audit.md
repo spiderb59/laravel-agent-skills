@@ -14,3 +14,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:11:00+09:00` **[U2 COMPLETE]** Validated `laravel-architecture` under `--strict` budget.
 - `2026-12-07T16:12:00+09:00` **[U3 START]** Authoring `skills/laravel-requests-and-dtos/SKILL.md`.
 - `2026-12-07T16:13:00+09:00` **[U3 COMPLETE]** Validated `laravel-requests-and-dtos` under `--strict` budget.
+- `2026-12-07T16:14:00+09:00` **[U4 START]** Authoring `skills/laravel-enums-and-states/SKILL.md`.
+- `2026-12-07T16:15:00+09:00` **[U4 COMPLETE]** Validated `laravel-enums-and-states` under `--strict` budget.
