@@ -268,6 +268,69 @@ def validate_skill(skill_dir: Path, repo_root: Path, strict: bool) -> tuple[list
     return errors, warnings
 
 
+def extract_fenced_blocks(text: str) -> list[str]:
+    blocks: list[str] = []
+    in_fence = False
+    current: list[str] = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            if in_fence:
+                blocks.append("\n".join(current))
+                current = []
+                in_fence = False
+            else:
+                in_fence = True
+                current = [line.rstrip()]
+        elif in_fence:
+            current.append(line)
+    return blocks
+
+
+def validate_ja_docs(repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    for rel_path in ("README.ja.md", "docs/decisions.ja.md", "docs/glossary-ja.md"):
+        if not (repo_root / rel_path).is_file():
+            errors.append(f"missing Japanese documentation file: {rel_path}")
+    return errors
+
+
+def validate_ja_twin(skill_dir: Path, repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    rel = skill_dir.relative_to(repo_root)
+    en_md = skill_dir / "SKILL.md"
+    ja_md = skill_dir / "SKILL.ja.md"
+
+    if not ja_md.is_file():
+        return [f"{rel}: missing SKILL.ja.md twin"]
+
+    ja_text = ja_md.read_text(encoding="utf-8")
+    fm, _body, fm_errors = parse_frontmatter(ja_text)
+    for err in fm_errors:
+        errors.append(f"{rel}/SKILL.ja.md: {err}")
+
+    name = fm.get("name", "")
+    if not name:
+        errors.append(f"{rel}/SKILL.ja.md: missing 'name' in frontmatter")
+    elif name != skill_dir.name:
+        errors.append(
+            f"{rel}/SKILL.ja.md: frontmatter name {name!r} does not match folder {skill_dir.name!r}"
+        )
+
+    desc = fm.get("description", "")
+    if not desc or len(desc) < 20:
+        errors.append(f"{rel}/SKILL.ja.md: missing or too-short Japanese 'description'")
+
+    en_blocks = extract_fenced_blocks(en_md.read_text(encoding="utf-8"))
+    ja_blocks = extract_fenced_blocks(ja_text)
+    if en_blocks != ja_blocks:
+        errors.append(
+            f"{rel}/SKILL.ja.md: fenced code blocks differ from SKILL.md "
+            f"(EN={len(en_blocks)}, JA={len(ja_blocks)}; code blocks must be byte-identical)"
+        )
+
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -281,10 +344,16 @@ def main() -> int:
         default=0,
         help="Minimum number of validated skills required to pass.",
     )
+    parser.add_argument(
+        "--skip-ja",
+        action="store_true",
+        help="Skip SKILL.ja.md twin checks (used only during incremental translation units).",
+    )
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
     all_errors = validate_manifests(repo_root)
+    all_errors.extend(validate_ja_docs(repo_root))
     all_warnings: list[str] = []
 
     skills_root = repo_root / "skills"
@@ -301,6 +370,8 @@ def main() -> int:
         errs, warns = validate_skill(skill_dir, repo_root, strict=args.strict)
         all_errors.extend(errs)
         all_warnings.extend(warns)
+        if not args.skip_ja:
+            all_errors.extend(validate_ja_twin(skill_dir, repo_root))
 
     for warn in all_warnings:
         print(f"WARN:  {warn}", file=sys.stderr)

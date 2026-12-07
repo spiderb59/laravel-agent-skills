@@ -42,3 +42,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:45:00+09:00` **[EXTENSION PACK BUILT]** Added 3 skills (catalog now 23), 1 reference, and a PHPDoc section; updated README index, CI and README `--min-skills 23`, manifests and CHANGELOG to 1.1.0. `scripts/validate-skills --strict --min-skills 23` passed.
 - `2026-12-07T16:47:00+09:00` **[EXTENSION EVALS]** Evals F (scheduling + watchdog) and G (models + pivot) passed on first run; recorded in `docs/evals.md` section 4.
 - `2026-12-07T16:47:00+09:00` **[DEVIATION]** Push to GitHub was denied by the sandbox policy and by the owner twice; all work remains local on `feat/universal-laravel-skills`. PR not yet opened.
+- `2026-12-07T17:43:00+09:00` **[J0 START]** Created `feat/bilingual-ja` from `main` (`65f98b7`). Building Japanese scaffold: `docs/glossary-ja.md`, `README.ja.md`, `docs/decisions.ja.md`, language switchers, author section, translation sync rule, and `scripts/validate-skills` JA checks.
+- `2026-12-07T17:50:00+09:00` **[J0 COMPLETE]** Validated scaffold via `./scripts/validate-skills --strict --min-skills 23 --skip-ja`.
