@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Booking\ConfirmBookingAction;
+use App\Data\Booking\ConfirmBookingData;
 use App\Http\Requests\Booking\ConfirmBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
@@ -39,7 +40,8 @@ final class ConfirmBookingController
         Booking $booking,
         ConfirmBookingAction $confirmBooking,
     ): BookingResource {
-        $confirmed = $confirmBooking($request->toData($booking));
+        $dto = $request->toDTO(ConfirmBookingData::class, actor: $request->user(), booking: $booking);
+        $confirmed = $confirmBooking($dto);
 
         return new BookingResource($confirmed);
     }

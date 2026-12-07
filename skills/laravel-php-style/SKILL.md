@@ -101,8 +101,8 @@ $slugs = $titles
     ->values();
 ```
 
-### 6. `final readonly` Classes for Immutable Data Carriers
-- **Rule**: Declare DTOs, Value Objects, and domain Events as `final readonly class` rather than repeating `readonly` per property or writing private properties with trivial getters.
+### 6. `final readonly` Classes for Value Objects, Events & Small Code-Built DTOs
+- **Rule**: Declare Value Objects, domain Events, and small code-built DTOs (`<= 5` fields, never form-hydrated) as `final readonly class` rather than repeating `readonly` per property. Form-backed DTOs hydrated from `validated()` via a shared array-hydrating base class are `final class` with typed public defaults (see `laravel-requests-and-dtos`).
 - **Why**: Class-level `readonly` prevents future edits from accidentally adding a mutable state property to an object meant to be value-immutable.
 
 ### 7. Native PHP Attributes for Framework Metadata

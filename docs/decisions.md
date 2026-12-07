@@ -20,9 +20,9 @@ Those defaults are listed below alongside the legitimate alternative. When your 
 
 ---
 
-## 2. Data Transfer Objects (`final readonly` PHP Classes vs. `spatie/laravel-data`)
+## 2. Data Transfer Objects (Array-Hydrated Hand-Rolled DTOs vs. `spatie/laravel-data`)
 
-- **Default in these skills**: Plain, framework-free `final readonly` PHP classes constructed via `FormRequest::toData()`.
+- **Default in these skills**: Lean, framework-free PHP DTOs hydrated in one generic step via `BaseRequest::toDTO(DtoClass::class, ...$extra)` over a shared array-hydrating base (typed public properties with defaults + scalar coercion, keeping `final readonly` named-argument constructors for small `<= 5`-field DTOs built strictly in code).
 - **Why**: Zero package coupling, zero reflection overhead on hot paths, trivial static analysis at PHPStan Level 9, and validation stays in a single place (`FormRequest`).
 - **Legitimate fork**: Adopting `spatie/laravel-data` when an application maintains dozens of DTOs that double as API output resources or auto-generate frontend TypeScript definitions (`php artisan typescript:transform`).
 - **If you fork**: Standardize on `Data` classes project-wide rather than mixing hand-rolled DTOs and `Data` objects in the same layer, and keep HTTP validation rules in one predictable boundary.

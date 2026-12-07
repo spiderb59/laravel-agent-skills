@@ -72,11 +72,10 @@ arch('actions are final and invokable')
     ->toBeFinal()
     ->toBeInvokable();
 
-arch('DTOs are final and readonly')
+arch('DTOs are final')
     ->expect('App\Data')
     ->toBeClasses()
-    ->toBeFinal()
-    ->toBeReadonly();
+    ->toBeFinal();
 
 arch('jobs are queued asynchronously')
     ->expect('App\Jobs')

@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Foundation Skills (4)**:
   - `laravel-php-style` — PHP 8.3+ strict types, constructor promotion, typed constants, `#[\Override]`, `match`, first-class callables, `readonly` classes, and version-gated PHP 8.4 caveats.
   - `laravel-architecture` — `Controller → FormRequest → DTO → Action → Resource` pipeline, 7-verb CRUD vs. invokable controllers, one-way `Action → Service` graph, and `ShouldDispatchAfterCommit` events.
-  - `laravel-requests-and-dtos` — Policy-backed `FormRequest` array validation, `toData()` immutable DTOs from `validated()` only, mass-assignment safety, and allowlisted GET sort/filter requests.
+  - `laravel-requests-and-dtos` — Lean Policy-backed `FormRequest` (`authorize` + `rules`), generic `BaseRequest::toDTO()` array-hydrated DTOs from `validated()` only, mass-assignment safety, and allowlisted GET sort/filter requests.
   - `laravel-enums-and-states` — String-backed enums, `HasLabel` + helper trait, exhaustive `match` state transitions under `lockForUpdate()`, `Rule::enum()` / `tryFrom()`, and string migration columns.
 - **Data, State & Sync Skills (5)**:
   - `laravel-eloquent` — `Model::shouldBeStrict()`, eager loading, zero queries in views/resources, `casts()`, `chunkById()` / `lazyById()`, `cursorPaginate()`, and typed `Relation` methods.

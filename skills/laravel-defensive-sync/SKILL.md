@@ -21,7 +21,7 @@ Framework sync primitives (`BelongsToMany::sync([])`, `syncTags([])`, `hasMany()
 ## Core Rules
 
 ### 1. Missing Input Means "Not Part of This Request"
-- **Rule**: Never default an omitted relationship field to `[]` (`$data['tags'] ?? []`) and pass it to a sync method. Distinguish **omitted** from **present** inside `FormRequest::toData()` and skip synchronization completely when the field was not sent.
+- **Rule**: Never default an omitted relationship field to `[]` (`$data->tags ?? []`) and pass it to a sync method. Let omitted fields remain `null` on the array-hydrated DTO (`$request->toDTO(...)`) and skip synchronization completely when the field was not sent.
 - **Why**: Partial `PATCH`/`PUT` clients, mobile apps on older versions, and HTML forms with unrendered tabs omit fields they do not intend to touch.
 
 ### 2. Require Explicit Presence Markers & Guard Parsed-Empty Payloads
@@ -37,18 +37,13 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Post;
 
-use App\Data\Post\UpdatePostData;
-use App\Models\Post;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BaseRequest;
 
-final class UpdatePostRequest extends FormRequest
+final class UpdatePostRequest extends BaseRequest
 {
     public function authorize(): bool
     {
-        /** @var Post $post */
-        $post = $this->route('post');
-
-        return $this->user()?->can('update', $post) ?? false;
+        return $this->user()?->can('update', $this->route('post')) ?? false;
     }
 
     /**
@@ -64,27 +59,6 @@ final class UpdatePostRequest extends FormRequest
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['string', 'max:50'],
         ];
-    }
-
-    public function toData(): UpdatePostData
-    {
-        /** @var Post $post */
-        $post = $this->route('post');
-        $validated = $this->validated();
-
-        $rawTags = array_key_exists('tags', $validated) && is_array($validated['tags'])
-            ? array_values(array_unique(array_filter(array_map(trim(...), $validated['tags']), filled(...))))
-            : null;
-
-        return new UpdatePostData(
-            actor: $this->userOrFail(),
-            post: $post,
-            title: $validated['title'] ?? null,
-            body: $validated['body'] ?? null,
-            tagsPresent: (bool) ($validated['tags_present'] ?? array_key_exists('tags', $validated)),
-            clearTags: (bool) ($validated['clear_tags'] ?? false),
-            tags: $rawTags,
-        );
     }
 }
 ```
@@ -128,17 +102,22 @@ final readonly class UpdatePostAction
 
     private function syncTagsDefensively(UpdatePostData $data): void
     {
-        if ($data->clearTags) {
+        if ($data->clear_tags) {
             $data->post->tags()->detach();
 
             return;
         }
 
-        if (! $data->tagsPresent || $data->tags === null) {
+        if (! $data->tags_present && $data->tags === null) {
             return;
         }
 
-        if ($data->tags === []) {
+        $normalized = array_values(array_unique(array_filter(
+            array_map(trim(...), $data->tags ?? []),
+            filled(...),
+        )));
+
+        if ($normalized === []) {
             Log::warning('Skipped empty tag sync without explicit clear_tags flag.', [
                 'post_id' => $data->post->id,
                 'actor_id' => $data->actor->id,
@@ -147,7 +126,7 @@ final readonly class UpdatePostAction
             return;
         }
 
-        $tagIds = collect($data->tags)
+        $tagIds = collect($normalized)
             ->map(static fn (string $slug): int => Tag::query()->firstOrCreate(['slug' => $slug], ['name' => $slug])->id)
             ->all();
 

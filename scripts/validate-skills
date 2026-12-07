@@ -14,8 +14,9 @@ FIRST_OR_SECOND_PERSON_RE = re.compile(r"\b(i|we|my|our|you|your|yours)\b", re.I
 ROUTING_CUE_RE = re.compile(r"\b(use when|triggers? on|activate when|load when)\b", re.IGNORECASE)
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 BANNED_CODE_TOKENS_RE = re.compile(
-    r"(//\s*TODO\b|//\s*\.\.\.|#\s*TODO\b|\bclass\s+(?:Foo|Bar|Baz)\b|\bfunction\s+(?:foo|bar|baz)\b)"
+    r"(//\s*TODO\b|//\s*\.\.\.\s*(?:other|more|etc\b|$)|#\s*TODO\b|\bclass\s+(?:Foo|Bar|Baz)\b|\bfunction\s+(?:foo|bar|baz)\b)"
 )
+CURLY_QUOTES_RE = re.compile(r"[\u2018\u2019\u201c\u201d]")
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata"}
 
 
@@ -216,6 +217,11 @@ def validate_skill(skill_dir: Path, repo_root: Path, strict: bool) -> tuple[list
         if token_match:
             errors.append(
                 f"{rel}/SKILL.md:{line_no}: placeholder or toy identifier {token_match.group(0)!r} in code block"
+            )
+        quote_match = CURLY_QUOTES_RE.search(code_line)
+        if quote_match:
+            errors.append(
+                f"{rel}/SKILL.md:{line_no}: smart/curly quote {quote_match.group(0)!r} inside code block"
             )
 
     headings_lower = [

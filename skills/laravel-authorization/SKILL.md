@@ -56,7 +56,7 @@ final class InvoicePolicy
 - **Rule**:
   - On endpoints backed by a `FormRequest`, delegate `FormRequest::authorize()` to the Policy (`$this->user()?->can('refund', $this->route('invoice')) ?? false`).
   - On `GET` or `DELETE` endpoints without a `FormRequest`, attach `->can('view', 'invoice')` on the route definition or invoke `Gate::authorize('view', $invoice)` as the first line of the controller.
-- **Why**: Rejecting unauthorized callers before `toData()` or the Action runs prevents partial side effects and guarantees uniform `403 Forbidden` responses.
+- **Why**: Rejecting unauthorized callers before `toDTO()` or the Action runs prevents partial side effects and guarantees uniform `403 Forbidden` responses.
 
 ### 3. Name Abilities as Domain Verbs on Resources
 - **Rule**: Name Policy methods after the business capability (`viewAny`, `view`, `create`, `update`, `delete`, `publish`, `refund`, `archive`), never after actor titles (`isManager`, `canAdmin`).

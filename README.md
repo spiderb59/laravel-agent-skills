@@ -16,7 +16,7 @@ Works out of the box with **Claude Code**, **Cursor**, **Antigravity**, **Larave
 | :--- | :--- |
 | [`laravel-php-style`](skills/laravel-php-style/SKILL.md) | Strict types, constructor promotion, typed constants, `#[\Override]`, `match`, `readonly`, and PHP 8.4 hook caveats. |
 | [`laravel-architecture`](skills/laravel-architecture/SKILL.md) | `Controller → FormRequest → DTO → Action → Resource` pipeline, one-way service calls, transaction ownership, and after-commit events. |
-| [`laravel-requests-and-dtos`](skills/laravel-requests-and-dtos/SKILL.md) | `FormRequest` validation, `toData()` immutable DTOs, mass-assignment safety, and allowlisted GET filtering/sorting. |
+| [`laravel-requests-and-dtos`](skills/laravel-requests-and-dtos/SKILL.md) | Lean `FormRequest` (`authorize` + `rules`), generic `toDTO()` array-hydrated DTOs, mass-assignment safety, and allowlisted GET filtering/sorting. |
 | [`laravel-enums-and-states`](skills/laravel-enums-and-states/SKILL.md) | String-backed enums, labels, `match`-based state transitions under lock, validation rules, and string migration columns. |
 
 ### Data, State & Sync
