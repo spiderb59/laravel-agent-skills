@@ -13,7 +13,7 @@
       "displayName": "Laravel Agent Skills",
       "source": "./",
       "description": "Universal agent skills for Laravel/PHP: architecture, Eloquent, DTOs, enums, security, integrations, testing, and quality gates.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": {
         "name": "spiderb59",
         "url": "https://github.com/spiderb59"

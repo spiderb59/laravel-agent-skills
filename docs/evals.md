@@ -95,3 +95,17 @@ Each evaluation ran in an **isolated, read-only subagent session** with zero acc
   - `CarrierClient` set `connectTimeout(3)` and `timeout(8)`, attached `Idempotency-Key`, retried exclusively transient `ConnectionException` / `429` / `5xx` failures, and returned `final readonly RateQuoteData`.
   - `RequestShipmentRateQuoteAction` split persistence into a short `QuotePending` transaction, performed the HTTP call **outside** any open transaction, and recorded the quote (or `QuoteFailed` status) in a second short locked transaction.
   - `VerifyCarrierWebhookSignature` verified `hash_hmac('sha256', ...)` over raw `$request->getContent()` with a 300-second replay window and constant-time `hash_equals()`.
+
+---
+
+## 4. Extension Pack Evaluations (v1.1.0)
+
+Same isolated, progressive-disclosure method as section 3, run after adding `laravel-models-and-relationships`, `laravel-scheduling`, `laravel-logging-and-watchdog`, and `laravel-architecture/references/patterns.md`.
+
+| Eval | Target | Prompt | Skills activated | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| **F** | `laravel-scheduling` + `laravel-logging-and-watchdog` | "Add a nightly job that deletes expired password reset tokens ... three Docker replicas ... find out if it ever stops running." | `laravel-scheduling`, `laravel-logging-and-watchdog`, `laravel-queues-and-jobs` | **PASS** (1st run) |
+| **G** | `laravel-models-and-relationships` | "Create a Project model with an organization, tasks, and members who each have a role and joined date." | `laravel-models-and-relationships`, `laravel-migrations`, `laravel-enums-and-states`, `laravel-eloquent`, `laravel-php-style` | **PASS** (1st run) |
+
+- **F observed**: dedicated single-purpose Artisan command, schedule entry with `onOneServer()`, `withoutOverlapping(30)`, `runInBackground()`, explicit timezone, `pingOnSuccess` to an external monitor plus `onFailure` log, `env()` only in `config/services.php`, one supervised `schedule:work` process, `LOG_CHANNEL=stderr`.
+- **G observed**: model sections in the required order, typed singular/plural relations, `belongsToMany(...)->using(ProjectMembership::class)` with a real `Pivot` model and enum/date casts, string columns with no DB `ENUM`, a generated IDE-helper docblock noted as not hand-edited, side effects kept out of the model.

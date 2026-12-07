@@ -52,7 +52,7 @@ vendor/bin/pint --test \
 Load the specific reference below whenever configuring or troubleshooting that tool:
 
 - **[Larastan & PHPStan Playbook](references/phpstan.md)** — Incremental legacy adoption, one-way shrinking baseline rules, Level 9 + strict/deprecation extensions for new code, and custom AST rules.
-- **[High-Signal PHPDoc Guide](references/phpdoc.md)** — Generics (`@template`, Eloquent `Relation` & `Collection` generics), typed array shapes, safe `@var` vs `assert()` narrowing, and why stale docblocks hide real `TypeError`s.
+- **[High-Signal PHPDoc Guide](references/phpdoc.md)** — Generics (`@template`, Eloquent `Relation` & `Collection` generics), committed `ide-helper:models --write` model docblocks, typed array shapes, safe `@var` vs `assert()` narrowing, and why stale docblocks hide real `TypeError`s.
 - **[Laravel Pint Discipline](references/pint.md)** — Committed `pint.json` (`laravel` preset + `declare_strict_types`), local formatting workflow, check-only CI `--test`, and removing formatting debates from PR reviews.
 
 ## Anti-Patterns

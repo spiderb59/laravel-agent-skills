@@ -8,14 +8,14 @@ Works out of the box with **Claude Code**, **Cursor**, **Antigravity**, **Larave
 
 ---
 
-## Skill Catalog (20 Skills)
+## Skill Catalog (23 Skills)
 
 ### Foundation
 
 | Skill | Purpose |
 | :--- | :--- |
 | [`laravel-php-style`](skills/laravel-php-style/SKILL.md) | Strict types, constructor promotion, typed constants, `#[\Override]`, `match`, `readonly`, and PHP 8.4 hook caveats. |
-| [`laravel-architecture`](skills/laravel-architecture/SKILL.md) | `Controller → FormRequest → DTO → Action → Resource` pipeline, one-way service calls, transaction ownership, and after-commit events. |
+| [`laravel-architecture`](skills/laravel-architecture/SKILL.md) | `Controller → FormRequest → DTO → Action → Resource` pipeline, one-way service calls, transaction ownership, after-commit events, plus contracts, providers, traits, strategy, and repository rules. |
 | [`laravel-requests-and-dtos`](skills/laravel-requests-and-dtos/SKILL.md) | Lean `FormRequest` (`authorize` + `rules`), generic `toDTO()` array-hydrated DTOs, mass-assignment safety, and allowlisted GET filtering/sorting. |
 | [`laravel-enums-and-states`](skills/laravel-enums-and-states/SKILL.md) | String-backed enums, labels, `match`-based state transitions under lock, validation rules, and string migration columns. |
 
@@ -24,6 +24,7 @@ Works out of the box with **Claude Code**, **Cursor**, **Antigravity**, **Larave
 | Skill | Purpose |
 | :--- | :--- |
 | [`laravel-eloquent`](skills/laravel-eloquent/SKILL.md) | Eloquent strict mode, eager loading, zero queries in views/resources, `casts()`, `chunkById()`, and relation return types. |
+| [`laravel-models-and-relationships`](skills/laravel-models-and-relationships/SKILL.md) | Model section order, typed pure relationships, custom Pivot models, Concerns traits, scope and observer boundaries, committed IDE-helper docblocks. |
 | [`laravel-migrations`](skills/laravel-migrations/SKILL.md) | Immutable merged migrations, working `down()` methods, separated schema vs. backfill migrations, index design, and lock notes. |
 | [`laravel-defensive-sync`](skills/laravel-defensive-sync/SKILL.md) | Prevents accidental data deletion when optional relation fields (`tags`, `sync()`, `hasMany`, media) are omitted from requests. |
 | [`laravel-translatable-models`](skills/laravel-translatable-models/SKILL.md) | Locale-independent hydration and sync safety for JSON-translated fields and tags so missing locales never wipe data. |
@@ -39,6 +40,8 @@ Works out of the box with **Claude Code**, **Cursor**, **Antigravity**, **Larave
 | [`laravel-http-integrations`](skills/laravel-http-integrations/SKILL.md) | Typed external API clients, mandatory timeouts, keeping HTTP calls outside DB transactions, safe retries, and `Http::fake()` fixtures. |
 | [`laravel-payments`](skills/laravel-payments/SKILL.md) | Server-computed pricing, verified idempotent webhooks as source of truth, enum payment states, feature-flagged rollouts, and test fixtures. |
 | [`laravel-queues-and-jobs`](skills/laravel-queues-and-jobs/SKILL.md) | Idempotent `ShouldQueue` jobs, scalar/DTO payloads, unique locks, backoff + `failed()` context, and transition-only alerts. |
+| [`laravel-scheduling`](skills/laravel-scheduling/SKILL.md) | Schedule as code, one command per entry, `onOneServer()` + `withoutOverlapping()`, explicit timezones, health pings, and a single cron line. |
+| [`laravel-logging-and-watchdog`](skills/laravel-logging-and-watchdog/SKILL.md) | stderr logging for containers, structured context, no secrets in logs, plus health endpoint, dead-man's-switch, and queue heartbeat watchdog. |
 | [`laravel-files-and-uploads`](skills/laravel-files-and-uploads/SKILL.md) | Server-side MIME validation, UUID paths on `Storage` disks, private-by-default blobs with signed/authorized downloads, and streaming. |
 | [`laravel-notifications-and-mail`](skills/laravel-notifications-and-mail/SKILL.md) | Queued after-commit mail and notifications, explicit recipient locales (`HasLocalePreference`), canonical URLs, and fake assertions. |
 
@@ -48,7 +51,7 @@ Works out of the box with **Claude Code**, **Cursor**, **Antigravity**, **Larave
 | :--- | :--- |
 | [`laravel-testing`](skills/laravel-testing/SKILL.md) | Pest feature-first testing, framework-free unit tests, `Http::preventStrayRequests()`, Pest Arch rules, factories, and datasets. |
 | [`laravel-feature-lifecycle`](skills/laravel-feature-lifecycle/SKILL.md) | Pre-code design notes, red-green test history, single-concern PRs with schema/route/config inventories, and review discipline. |
-| [`laravel-quality-gates`](skills/laravel-quality-gates/SKILL.md) | Mandatory local execution of Pint, PHPStan/Larastan (Level 9 new code, shrinking baseline), minimal accurate PHPDoc, and green tests. |
+| [`laravel-quality-gates`](skills/laravel-quality-gates/SKILL.md) | Mandatory local execution of Pint, PHPStan/Larastan (Level 9 new code, shrinking baseline), minimal accurate PHPDoc (including committed `ide-helper` model docblocks), and green tests. |
 
 ---
 
@@ -136,7 +139,7 @@ cp -R /path/to/laravel-agent-skills/skills/* .agents/skills/
 Run the zero-dependency validator locally (requires Python 3.9+):
 
 ```bash
-python3 scripts/validate-skills --strict --min-skills 20
+python3 scripts/validate-skills --strict --min-skills 23
 ```
 
 See [`docs/evals.md`](docs/evals.md) for universality audit checks and behavioral evaluation results.

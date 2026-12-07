@@ -3,11 +3,13 @@ name: laravel-architecture
 description: >-
   Defines Laravel application architecture: the Controller -> FormRequest ->
   DTO -> Action -> Resource request pipeline, 7-verb CRUD vs invokable
-  controllers, one-way Action -> Service dependency boundaries, Eloquent without
+  controllers, one-way Action -> Service dependency boundaries, Contracts,
+  Service Providers, Concerns traits, Strategy managers, Eloquent without
   pass-through repositories, after-commit event discipline, and CQRS-lite. Use
-  when designing features, creating controllers, actions, services, events, or
-  deciding folder structure. Triggers on new endpoints, refactoring fat
-  controllers/models, introducing services or repositories, or modularizing app/.
+  when designing features, creating controllers, actions, services, contracts,
+  providers, traits, strategies, events, or deciding folder structure. Triggers
+  on new endpoints, refactoring fat controllers/models, interfaces/contracts,
+  service providers, traits, strategy pattern, repositories, or modularizing app/.
 ---
 
 # Application Architecture
@@ -101,9 +103,9 @@ final readonly class ConfirmBookingAction
 }
 ```
 
-### 4. Eloquent Is Already the Repository
-- **Rule**: Do **not** wrap Eloquent models in pass-through `UserRepositoryInterface` / `EloquentUserRepository` classes. Introduce a repository class **only** when aggregating non-Eloquent or multi-source backends (e.g., merging external search + cache + SQL into DTOs) or inside an intentionally framework-free domain module.
-- **Why**: Thin Eloquent repositories duplicate query scopes, leak or cripple eager loading, and add interface ceremony while swapping ORMs essentially never happens.
+### 4. Eloquent Is Already the Repository (Plus Contracts, Providers, Traits & Strategy)
+- **Rule**: Do **not** wrap single Eloquent models in pass-through `OrderRepositoryInterface` / `EloquentOrderRepository` classes; a repository earns its place **only** for multi-source persistence returning DTOs or an explicitly framework-free domain core. Apply the same YAGNI discipline to Contracts (interfaces only at real external/driver/test seams, named as capabilities like `ChargePayment`), Service Providers (`register()` binds only; `boot()` wires only; zero business logic), `Concerns` Traits (cohesive state/behavior only; never hide service dependencies), and Strategy resolvers (two or more real runtime drivers behind a Manager/resolver). Load **[references/patterns.md](references/patterns.md)** whenever designing or reviewing any of these five building blocks.
+- **Why**: Pass-through repositories and single-implementation interfaces double every signature, cripple eager loading, and add ceremony without creating a useful seam.
 
 ### 5. Default `app/` Until Scale Demands `Domains/`
 - **Rule**: Use standard `app/` organization (`app/Actions/`, `app/Data/`, `app/Queries/`, `app/Services/`, `app/Models/`) by default. Adopt a `src/Domains/<Context>/` layout only on large, multi-team, long-lived applications with distinct bounded contexts.

@@ -70,8 +70,8 @@ Whenever an associative array is unavoidable (e.g., `FormRequest::rules()`, JSON
  */
 ```
 
-### C. Generated Model Properties & Mixins
-Keep Eloquent column types discoverable via `_ide_helper_models.php` (`barryvdh/laravel-ide-helper` run in non-modifying `--nowrite` mode) or accurate class-level `@property` / `@property-read` tags, and add `/** @mixin Order */` on `OrderResource` so `$this->status` resolves cleanly in PHPStan.
+### C. Resource `@mixin` Annotations
+Add `/** @mixin Order */` on `OrderResource` (when delegating properties directly to an underlying Eloquent model) so `$this->status` and eager-loaded relation properties resolve cleanly in PHPStan without duplicating column annotations on the resource.
 
 ### D. Narrowing With `assert()` Over Blind `@var`
 When narrowing a type that static analysis cannot deduce (such as `$request->route('order')`), prefer a runtime `assert($order instanceof Order)` over an unchecked `/** @var Order $order */` comment:
@@ -83,7 +83,37 @@ assert($order instanceof Order);
 
 `assert()` narrows the type for PHPStan **and** fails loudly in development/testing if a route parameter is ever renamed from `{order}` to `{orderId}`.
 
-## 2. What to Delete Immediately
+## 2. Models: Generated Docblocks via IDE Helper
+
+The **one** place large generated docblocks are **correct** in a PHP 8.3+ Laravel codebase is on **Eloquent models**, because columns, casts, dynamic relations, and local scopes live in database schemas and magic `__get` / `__call` dispatch rather than native PHP properties.
+
+### Standard Tooling (`require-dev` Only)
+Install `barryvdh/laravel-ide-helper` strictly in `require-dev` — the package is development/CI metadata tooling and must **never** be referenced from production runtime code paths:
+
+```bash
+composer require --dev barryvdh/laravel-ide-helper
+php artisan ide-helper:models --write --reset
+```
+
+Running `ide-helper:models --write` inspects the live database schema, `casts()`, relationship return types, and `scope*` methods, writing `@property`, `@property-read`, and `@method` annotations directly onto each model class for PHPStan/Larastan and IDEs.
+
+### Non-Negotiable Rules for Model Docblocks
+1. **Commit the generated docblocks to git**: Reviewers and CI static analysis run against the committed model files without needing a live database connection just to parse types.
+2. **Regenerate after every migration or model edit**: Wire generation into a single `composer.json` script (or `Makefile` target) so keeping annotations current takes one command:
+   ```json
+   "scripts": {
+       "ide-helper": [
+           "@php artisan ide-helper:models --write --reset"
+       ]
+   }
+   ```
+3. **Never hand-edit inside the generated block**: Any manual tweak inside `@property` / `@method` lines will be overwritten on the next run (or drift silently if `--reset` is skipped). Place human architectural notes in the summary paragraph **above** the generated tags, and fix wrong property types at their real source (migration column nullability, `casts()`, or `Relation` return types).
+4. **A stale generated block is worse than none**: Because Larastan and PHPStan trust explicit `@property` declarations on models, forgetting to regenerate after dropping or making a column nullable hides real `null` dereferences and missing-column bugs. CI may enforce freshness by running `php artisan ide-helper:models --write --reset && git diff --exit-code app/Models` after test migrations on a clean checkout.
+5. **Other IDE Helper generators**:
+   - `php artisan ide-helper:generate` (facade/global helper stub file) is optional (typically gitignored if used locally).
+   - `php artisan ide-helper:meta` (`.phpstorm.meta.php` container map) is needed only when a codebase binds many custom string keys into the service container.
+
+## 3. What to Delete Immediately
 
 ### Redundant Docblocks That Restate Native Types
 Delete docblocks that add zero information beyond the PHP signature:

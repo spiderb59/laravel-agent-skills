@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-07
+
+### Added
+
+- `laravel-models-and-relationships` skill: model section order, typed pure relationships, custom `Pivot` models, `withDefault()` and Through-relation discipline, `Concerns` traits, global scope and observer boundaries.
+- `laravel-scheduling` skill: schedule as code, single-purpose commands, `onOneServer()` + `withoutOverlapping()`, explicit timezones, health pings, single cron line, and an operator runbook.
+- `laravel-logging-and-watchdog` skill: stderr container logging, structured context, redaction, and a three-layer external watchdog (health endpoint, dead-man's switch, queue heartbeat).
+- `laravel-architecture/references/patterns.md`: decision rules for contracts, providers, traits, strategy, and repository.
+- `laravel-quality-gates/references/phpdoc.md`: new "Models" section standardising committed `barryvdh/laravel-ide-helper` docblocks.
+
 ## [1.0.0] - 2026-12-07
 
 ### Added
