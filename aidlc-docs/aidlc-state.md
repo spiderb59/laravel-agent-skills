@@ -16,7 +16,7 @@
 | **U7** | `laravel-authorization` + `laravel-security-and-config` | `completed` | `a0ca0c2` |
 | **U8** | `laravel-api-design` + `laravel-http-integrations` | `completed` | `e231654` |
 | **U9** | `laravel-payments` + `laravel-queues-and-jobs` | `completed` | `2920c14` |
-| **U10** | `laravel-files-and-uploads` + `laravel-caching-and-locks` + `laravel-notifications-and-mail` | `completed` | *(recorded on commit)* |
-| **U11** | `laravel-testing` + `laravel-feature-lifecycle` | `pending` | — |
+| **U10** | `laravel-files-and-uploads` + `laravel-caching-and-locks` + `laravel-notifications-and-mail` | `completed` | `ce51c58` |
+| **U11** | `laravel-testing` + `laravel-feature-lifecycle` | `completed` | *(recorded on commit)* |
 | **U12** | `laravel-quality-gates` + `references/{phpstan.md,phpdoc.md,pint.md}` | `pending` | — |
 | **U13** | Validation, universality grep, behavioral evals (`docs/evals.md`), final release docs & PR | `pending` | — |
