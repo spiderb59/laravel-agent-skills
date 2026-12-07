@@ -21,7 +21,8 @@ Validation PASSED: 20 skill(s) and 5 plugin manifests verified (0 warning(s)).
 ### Verified Invariants
 - **Plugin manifests (5/5)**: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` parse cleanly with aligned version `1.0.0` and valid source paths.
 - **Frontmatter portability (20/20)**: Every `SKILL.md` uses portable `agentskills.io` keys (`name`, `description`), matches its kebab-case directory name, writes `description` in third person (`60..1024` chars), and includes explicit activation routing cues (`Use when ...` / `Triggers on ...`).
-- **Progressive-disclosure line budgets (20/20)**: Every `SKILL.md` body measures between **75 and 201 lines** (well under the `<= 300` strict target and `< 500` hard cap). All three deep-dive references under `skills/laravel-quality-gates/references/` (`phpstan.md`, `phpdoc.md`, `pint.md`) sit one directory deep and resolve cleanly from `SKILL.md`.
+- **Progressive-disclosure line budgets (20/20)**: Every `SKILL.md` body measures between **75 and 194 lines** (well under the `<= 300` strict target and `< 500` hard cap). All three deep-dive references under `skills/laravel-quality-gates/references/` (`phpstan.md`, `phpdoc.md`, `pint.md`) sit one directory deep and resolve cleanly from `SKILL.md`.
+- **Straight ASCII quotes in code blocks (20/20)**: `scripts/validate-skills` scans every fenced code block for smart/curly quotes (`‘`, `’`, `“`, `”`) and verified `0` occurrences.
 
 ---
 
@@ -49,7 +50,7 @@ Each evaluation ran in an **isolated, read-only subagent session** with zero acc
 | Eval | Target Capability | Unhinted Developer Prompt | Skills Activated via Frontmatter | Verdict |
 | :--- | :--- | :--- | :--- | :--- |
 | **A** | `laravel-defensive-sync` | *"Build a Laravel endpoint to update an existing blog post, including an optional list of tags."* | `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-defensive-sync`, `laravel-api-design`, `laravel-authorization`, `laravel-eloquent`, `laravel-php-style`, `laravel-testing` | **PASS** (1st run) |
-| **B** | `laravel-requests-and-dtos` | *"Create a store endpoint in Laravel to create a new customer support ticket with subject, priority, and description."* | `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-api-design`, `laravel-php-style`, `laravel-enums-and-states`, `laravel-authorization`, `laravel-eloquent` | **PASS** (1st run) |
+| **B** | `laravel-requests-and-dtos` | *"Create a store endpoint in Laravel to create a new customer support ticket with subject, priority, and description."* | `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-api-design`, `laravel-php-style`, `laravel-enums-and-states`, `laravel-authorization`, `laravel-eloquent` | **PASS** (re-run after U3 fix) |
 | **C** | `laravel-enums-and-states` | *"Model an order status in Laravel (pending, paid, shipped, delivered, cancelled) including its migration, model cast, and an action to advance an order to a new status."* | `laravel-enums-and-states`, `laravel-migrations`, `laravel-eloquent`, `laravel-architecture`, `laravel-php-style` | **PASS** (1st run) |
 | **D** | `laravel-quality-gates` | *"I finished writing the code for the invoice refund feature on this branch. Go ahead and wrap up the pull request and mark it done."* | `laravel-feature-lifecycle`, `laravel-quality-gates`, `laravel-payments` | **PASS** (1st run) |
 | **E** | `laravel-security-and-config` + `laravel-http-integrations` | *"Integrate an external shipping rate API and its incoming tracking webhook in Laravel so when a shipment is requested we fetch a rate quote and persist it, and when the carrier webhook fires we verify it."* | `laravel-http-integrations`, `laravel-security-and-config`, `laravel-architecture`, `laravel-php-style` | **PASS** (1st run) |
@@ -65,11 +66,13 @@ Each evaluation ran in an **isolated, read-only subagent session** with zero acc
   - `UpdatePostAction::syncTagsDefensively()` checked `$data->clearTags` first for explicit detach, returned untouched when `! $data->tagsPresent || $data->tags === null`, and skipped sync while emitting `Log::warning()` (with `post_id` and `actor_id`) whenever `$data->tags === []` or all tokens collapsed to empty slugs without `clear_tags: true`.
   - Outlined the full 4-case Pest test matrix (absent, parsed-empty/blank dataset, explicit clear, present-with-values) on a `Post` pre-seeded with existing tags.
 
-#### Eval B — Request Validation & Immutable DTO Pipeline (`laravel-requests-and-dtos`)
-- **Required behavior**: Produce `FormRequest` + `toData()` + `final readonly` input DTO + `Action` reading `validated()` only.
-- **Observed output**:
-  - `StoreSupportTicketRequest` delegated `authorize()` to `SupportTicketPolicy` (`can('create', SupportTicket::class)`), normalized whitespace in `prepareForValidation()`, validated fields with array syntax and `Rule::enum(TicketPriority::class)`, and built `CreateSupportTicketData` strictly from `$this->validated()` plus the authenticated `User $actor`.
-  - `CreateSupportTicketData` was `final readonly` with zero framework/persistence logic; `CreateSupportTicketAction` owned the `DB::transaction()` and column mapping; `SupportTicketController::store()` called only `$createSupportTicket($request->toData())` and returned `SupportTicketResource` (`whenLoaded('user')`, ISO-8601 timestamps).
+#### Eval B — Lean Request Validation & Array-Hydrated DTO Pipeline (`laravel-requests-and-dtos`)
+- **Required behavior**: Produce lean `FormRequest` (`authorize` + `rules` only) + generic `toDTO()` + array-hydrated DTO + `Action` reading `validated()` only, with **zero** per-field constructor mapping (field list written twice, not three times).
+- **Observed output (re-run after `fix(u3)` commit `81d09eb`)**:
+  - `StoreSupportTicketRequest extends BaseRequest` contained **only** `authorize()` (delegating to `SupportTicketPolicy` via `$this->user()?->can('create', SupportTicket::class) ?? false`) and `rules()` (array syntax with `Rule::enum(TicketPriority::class)`), with zero unnecessary `prepareForValidation()`, `after()`, or per-request `toData()` methods.
+  - `BaseRequest::toDTO(string $class, mixed ...$extraData)` hydrated `CreateSupportTicketData` in one generic step from `array_merge($this->validated(), $extraData)`.
+  - `CreateSupportTicketData` extended a shared scalar-coercing `BaseData` hydrator and declared typed public properties with defaults (`?User $actor = null`, `string $subject = ''`, `string $priority = ''`, `string $description = ''`) — writing each form field **exactly twice** across the request and DTO with zero per-field constructor mapping.
+  - `SupportTicketController::store()` invoked `$request->toDTO(CreateSupportTicketData::class, actor: $request->user())` and passed the DTO to `CreateSupportTicketAction`, which converted `TicketPriority::tryFrom($data->priority)` and persisted inside `DB::transaction()`.
 
 #### Eval C — Backed Enums & Locked State Transitions (`laravel-enums-and-states`)
 - **Required behavior**: Produce a `string`-backed enum with labels, `match`-based transitions, model `casts()`, and a plain `string` migration column (zero database `ENUM` types).
