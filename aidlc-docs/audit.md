@@ -8,3 +8,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:04:21+09:00` **[GATE]** Implementation plan (`U0`–`U13`) approved by owner.
 - `2026-12-07T16:05:00+09:00` **[U0 START]** Initialized local `main` with MIT `LICENSE`, branched `feat/universal-laravel-skills`, and began scaffolding manifests, `docs/decisions.md`, `README.md`, `CHANGELOG.md`, `scripts/validate-skills`, and `.github/workflows/ci.yml`.
 - `2026-12-07T16:07:00+09:00` **[U0 COMPLETE]** Verified 5 cross-agent manifests and validator script via `python3 scripts/validate-skills --strict`.
+- `2026-12-07T16:08:00+09:00` **[U1 START]** Authoring `skills/laravel-php-style/SKILL.md`.
+- `2026-12-07T16:09:00+09:00` **[U1 COMPLETE]** Validated `laravel-php-style` under `--strict` budget.
