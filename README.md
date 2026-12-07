@@ -1,3 +1,5 @@
+English | [日本語](README.ja.md)
+
 # Laravel Agent Skills
 
 Universal, on-demand AI coding skills (`SKILL.md`) for **PHP 8.3+ and Laravel 12–13**.
@@ -131,6 +133,7 @@ cp -R /path/to/laravel-agent-skills/skills/* .agents/skills/
 1. **Local project rules win**: If your codebase uses PHPUnit instead of Pest, `spatie/laravel-data` instead of plain `readonly` DTOs, or a modular `Domains/` folder layout, record those choices in your repository's `AGENTS.md`, `CLAUDE.md`, or `.ai/` guidelines.
 2. **Review the 7 documented forks**: Read [`docs/decisions.md`](docs/decisions.md) for the exact points where Laravel teams legitimately differ and copy the override template for any default you want to flip.
 3. **Install selectively if needed**: Each skill is self-contained. If an application does not process payments or store JSON translations, omit `laravel-payments` or `laravel-translatable-models` (or leave them installed — their routing descriptions keep them dormant until relevant).
+4. **Translation sync rule**: `skills/<name>/SKILL.md` (English) is the canonical agent-facing source of truth. Any PR that modifies a `SKILL.md` must update its `SKILL.ja.md` twin in the same PR. The validator enforces file presence and byte-identical code blocks; reviewers enforce semantic parity.
 
 ---
 
@@ -143,6 +146,13 @@ python3 scripts/validate-skills --strict --min-skills 23
 ```
 
 See [`docs/evals.md`](docs/evals.md) for universality audit checks and behavioral evaluation results.
+
+## About the Author
+
+Shital Mainali — backend engineer based in Osaka, Japan. Builds and runs [Travel & Transit](https://travel-transit.com), a Japan travel platform, as a solo project.
+
+- GitHub: [github.com/spiderb59](https://github.com/spiderb59)
+- LinkedIn: [linkedin.com/in/shitalmainali](https://www.linkedin.com/in/shitalmainali)
 
 ## License
 
