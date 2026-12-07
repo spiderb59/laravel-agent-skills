@@ -30,3 +30,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:27:00+09:00` **[U10 COMPLETE]** Validated `laravel-files-and-uploads`, `laravel-caching-and-locks`, and `laravel-notifications-and-mail` under `--strict` budget.
 - `2026-12-07T16:28:00+09:00` **[U11 START]** Authoring `skills/laravel-testing/SKILL.md` and `skills/laravel-feature-lifecycle/SKILL.md`.
 - `2026-12-07T16:29:00+09:00` **[U11 COMPLETE]** Validated `laravel-testing` and `laravel-feature-lifecycle` under `--strict` budget.
+- `2026-12-07T16:30:00+09:00` **[U12 START]** Authoring `skills/laravel-quality-gates/SKILL.md` and `references/{phpstan.md,phpdoc.md,pint.md}`.
+- `2026-12-07T16:31:00+09:00` **[U12 COMPLETE]** Validated all 20 skills and linked reference documents via `./scripts/validate-skills --strict --min-skills 20`.
