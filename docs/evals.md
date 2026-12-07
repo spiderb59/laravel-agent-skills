@@ -109,3 +109,20 @@ Same isolated, progressive-disclosure method as section 3, run after adding `lar
 
 - **F observed**: dedicated single-purpose Artisan command, schedule entry with `onOneServer()`, `withoutOverlapping(30)`, `runInBackground()`, explicit timezone, `pingOnSuccess` to an external monitor plus `onFailure` log, `env()` only in `config/services.php`, one supervised `schedule:work` process, `LOG_CHANNEL=stderr`.
 - **G observed**: model sections in the required order, typed singular/plural relations, `belongsToMany(...)->using(ProjectMembership::class)` with a real `Pivot` model and enum/date casts, string columns with no DB `ENUM`, a generated IDE-helper docblock noted as not hand-edited, side effects kept out of the model.
+
+---
+
+## 5. Bilingual (EN + JA) Universality & Parity Addendum
+
+Added Japanese translations (`SKILL.ja.md` for all 23 skills, `README.ja.md`, `docs/decisions.ja.md`, and `docs/glossary-ja.md`) with `scripts/validate-skills` extended to verify twin existence, frontmatter parity, and **byte-identical fenced code blocks**.
+
+- **Validator (`scripts/validate-skills --strict --min-skills 23`)**: `Validation PASSED: 23 skill(s) and 5 plugin manifests verified (0 warning(s)).`
+- **Universality grep across EN & JA skills**:
+  ```bash
+  grep -rn -iE "(travel.?transit|shital|mainali|spiderb59|osaka)" skills/
+  ```
+  Result: `0` matches (author bio lives strictly in `README.md` / `README.ja.md`, outside `skills/`).
+- **1-to-1 consistency spot-check (3 randomly sampled skills)**:
+  - `laravel-defensive-sync`: `5/5` rules, `4/4` checklist items, byte-identical code blocks.
+  - `laravel-payments`: `7/7` rules, `6/6` checklist items, byte-identical code blocks.
+  - `laravel-scheduling`: `6/6` rules, `6/6` checklist items, byte-identical code blocks.

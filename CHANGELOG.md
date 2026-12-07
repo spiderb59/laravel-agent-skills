@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added Japanese translations for all skills, README, and decisions doc.
+
 - `laravel-models-and-relationships` skill: model section order, typed pure relationships, custom `Pivot` models, `withDefault()` and Through-relation discipline, `Concerns` traits, global scope and observer boundaries.
 - `laravel-scheduling` skill: schedule as code, single-purpose commands, `onOneServer()` + `withoutOverlapping()`, explicit timezones, health pings, single cron line, and an operator runbook.
 - `laravel-logging-and-watchdog` skill: stderr container logging, structured context, redaction, and a three-layer external watchdog (health endpoint, dead-man's switch, queue heartbeat).

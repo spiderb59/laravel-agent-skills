@@ -23,6 +23,6 @@
 | **EXT** | Extension Pack (`N1`–`N5`: models, scheduling, watchdog, patterns ref, IDE-helper PHPDoc) | `completed` | `65f98b7` |
 | **J0** | Bilingual JA scaffold (`README.ja.md`, `decisions.ja.md`, `glossary-ja.md`, switcher, author, validator) | `completed` | `c4bb190` |
 | **J1** | Translate 9 foundation & data `SKILL.ja.md` files | `completed` | `652ce8e` |
-| **J2** | Translate 8 security, API & integration `SKILL.ja.md` files | `completed` | *(recorded on commit)* |
-| **J3** | Translate 6 operations & lifecycle `SKILL.ja.md` files | `pending` | — |
-| **J4** | Close-out validation, universality re-check, spot-check, CHANGELOG & PR | `pending` | — |
+| **J2** | Translate 8 security, API & integration `SKILL.ja.md` files | `completed` | `7facc5f` |
+| **J3** | Translate 6 operations & lifecycle `SKILL.ja.md` files | `completed` | `103beb2` |
+| **J4** | Close-out validation, universality re-check, spot-check, CHANGELOG & PR | `completed` | *(recorded on commit)* |
