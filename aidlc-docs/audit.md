@@ -18,3 +18,5 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:15:00+09:00` **[U4 COMPLETE]** Validated `laravel-enums-and-states` under `--strict` budget.
 - `2026-12-07T16:16:00+09:00` **[U5 START]** Authoring `skills/laravel-eloquent/SKILL.md` and `skills/laravel-migrations/SKILL.md`.
 - `2026-12-07T16:17:00+09:00` **[U5 COMPLETE]** Validated `laravel-eloquent` and `laravel-migrations` under `--strict` budget.
+- `2026-12-07T16:18:00+09:00` **[U6 START]** Authoring `skills/laravel-defensive-sync/SKILL.md` and `skills/laravel-translatable-models/SKILL.md`.
+- `2026-12-07T16:19:00+09:00` **[U6 COMPLETE]** Validated `laravel-defensive-sync` and `laravel-translatable-models` under `--strict` budget.
