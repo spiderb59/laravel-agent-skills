@@ -32,3 +32,6 @@ Short, factual log of unit milestones, architectural decisions, and gate approva
 - `2026-12-07T16:29:00+09:00` **[U11 COMPLETE]** Validated `laravel-testing` and `laravel-feature-lifecycle` under `--strict` budget.
 - `2026-12-07T16:30:00+09:00` **[U12 START]** Authoring `skills/laravel-quality-gates/SKILL.md` and `references/{phpstan.md,phpdoc.md,pint.md}`.
 - `2026-12-07T16:31:00+09:00` **[U12 COMPLETE]** Validated all 20 skills and linked reference documents via `./scripts/validate-skills --strict --min-skills 20`.
+- `2026-12-07T16:32:00+09:00` **[U13 START]** Executed `./scripts/validate-skills --strict --min-skills 20`, universality grep audit, and 5 isolated subagent behavioral evaluations (`Eval A`–`Eval E`).
+- `2026-12-07T16:35:00+09:00` **[U13 EVALS]** All 5 behavioral evaluations (`laravel-defensive-sync`, `laravel-requests-and-dtos`, `laravel-enums-and-states`, `laravel-quality-gates`, and `laravel-security-and-config` + `laravel-http-integrations`) passed on the first attempt; recorded results in `docs/evals.md`.
+- `2026-12-07T16:36:00+09:00` **[U13 COMPLETE]** Finalized `CHANGELOG.md` (`v1.0.0`), verified `README.md` skill catalog and install paths, and closed local build audit ahead of opening the pull request against `main` for owner merge gate.

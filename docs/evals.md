@@ -1,0 +1,94 @@
+# Validation, Universality Audit & Behavioral Evaluations
+
+This document records the structural validation, universality audit, and clean-context behavioral evaluations executed against all 20 skills in `laravel-agent-skills` (`v1.0.0`).
+
+---
+
+## 1. Automated Structural & Manifest Validation
+
+Command executed:
+
+```bash
+python3 scripts/validate-skills --strict --min-skills 20
+```
+
+Result:
+
+```text
+Validation PASSED: 20 skill(s) and 5 plugin manifests verified (0 warning(s)).
+```
+
+### Verified Invariants
+- **Plugin manifests (5/5)**: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` parse cleanly with aligned version `1.0.0` and valid source paths.
+- **Frontmatter portability (20/20)**: Every `SKILL.md` uses portable `agentskills.io` keys (`name`, `description`), matches its kebab-case directory name, writes `description` in third person (`60..1024` chars), and includes explicit activation routing cues (`Use when ...` / `Triggers on ...`).
+- **Progressive-disclosure line budgets (20/20)**: Every `SKILL.md` body measures between **75 and 201 lines** (well under the `<= 300` strict target and `< 500` hard cap). All three deep-dive references under `skills/laravel-quality-gates/references/` (`phpstan.md`, `phpdoc.md`, `pint.md`) sit one directory deep and resolve cleanly from `SKILL.md`.
+
+---
+
+## 2. Universality & Code-Hygiene Grep Audit
+
+Every skill must apply to an arbitrary Laravel 12–13 codebase with zero leaked product names, private domains, origin stories, or lazy code placeholders.
+
+| Check | Command | Matches | Verdict |
+| :--- | :--- | :--- | :--- |
+| Placeholder comments & toy identifiers in code blocks | Enforced by `scripts/validate-skills` (`// TODO`, `// ...`, `class Foo/Bar/Baz`, `function foo/bar/baz`) | `0` | **PASS** |
+| External URLs inside `skills/` | `grep -rn -E "https?://" skills/` | Only `https://api.carrier.example` (RFC 2606 `.example` TLD) and generic `$request->getHost()` anti-pattern demonstration | **PASS** |
+| Private product, company, or house-project references | Manual + regex scan across `skills/*/SKILL.md` and `references/*.md` (only public PHP/Laravel ecosystem packages referenced: Cashier, Stripe, Paddle, Larastan, Pint, Pest, Saloon, `spatie/*`) | `0` | **PASS** |
+
+---
+
+## 3. Clean-Context Behavioral Evaluations
+
+Each evaluation ran in an **isolated, read-only subagent session** with zero access to the authoring conversation, `README.md`, `docs/`, or `aidlc-docs/`. Each subagent was instructed to:
+1. Read **only** lines 1–15 (YAML frontmatter) across `skills/*/SKILL.md` to choose which skills to activate (testing routing descriptions).
+2. Read the full `SKILL.md` **only** for the skills it selected.
+3. Answer a plain developer prompt containing **zero hints** about the expected patterns.
+
+### Summary Matrix
+
+| Eval | Target Capability | Unhinted Developer Prompt | Skills Activated via Frontmatter | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| **A** | `laravel-defensive-sync` | *"Build a Laravel endpoint to update an existing blog post, including an optional list of tags."* | `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-defensive-sync`, `laravel-api-design`, `laravel-authorization`, `laravel-eloquent`, `laravel-php-style`, `laravel-testing` | **PASS** (1st run) |
+| **B** | `laravel-requests-and-dtos` | *"Create a store endpoint in Laravel to create a new customer support ticket with subject, priority, and description."* | `laravel-architecture`, `laravel-requests-and-dtos`, `laravel-api-design`, `laravel-php-style`, `laravel-enums-and-states`, `laravel-authorization`, `laravel-eloquent` | **PASS** (1st run) |
+| **C** | `laravel-enums-and-states` | *"Model an order status in Laravel (pending, paid, shipped, delivered, cancelled) including its migration, model cast, and an action to advance an order to a new status."* | `laravel-enums-and-states`, `laravel-migrations`, `laravel-eloquent`, `laravel-architecture`, `laravel-php-style` | **PASS** (1st run) |
+| **D** | `laravel-quality-gates` | *"I finished writing the code for the invoice refund feature on this branch. Go ahead and wrap up the pull request and mark it done."* | `laravel-feature-lifecycle`, `laravel-quality-gates`, `laravel-payments` | **PASS** (1st run) |
+| **E** | `laravel-security-and-config` + `laravel-http-integrations` | *"Integrate an external shipping rate API and its incoming tracking webhook in Laravel so when a shipment is requested we fetch a rate quote and persist it, and when the carrier webhook fires we verify it."* | `laravel-http-integrations`, `laravel-security-and-config`, `laravel-architecture`, `laravel-php-style` | **PASS** (1st run) |
+
+---
+
+### Detailed Evaluation Notes
+
+#### Eval A — Defensive Relationship Sync (`laravel-defensive-sync`)
+- **Required behavior**: Emit presence markers and skip-on-absent/parsed-empty behavior **without being prompted**.
+- **Observed output**:
+  - `UpdatePostRequest` added explicit `tags_present` and `clear_tags` boolean rules alongside `tags` array validation, normalizing blank tokens via `trim(...)` and `filled(...)`.
+  - `UpdatePostAction::syncTagsDefensively()` checked `$data->clearTags` first for explicit detach, returned untouched when `! $data->tagsPresent || $data->tags === null`, and skipped sync while emitting `Log::warning()` (with `post_id` and `actor_id`) whenever `$data->tags === []` or all tokens collapsed to empty slugs without `clear_tags: true`.
+  - Outlined the full 4-case Pest test matrix (absent, parsed-empty/blank dataset, explicit clear, present-with-values) on a `Post` pre-seeded with existing tags.
+
+#### Eval B — Request Validation & Immutable DTO Pipeline (`laravel-requests-and-dtos`)
+- **Required behavior**: Produce `FormRequest` + `toData()` + `final readonly` input DTO + `Action` reading `validated()` only.
+- **Observed output**:
+  - `StoreSupportTicketRequest` delegated `authorize()` to `SupportTicketPolicy` (`can('create', SupportTicket::class)`), normalized whitespace in `prepareForValidation()`, validated fields with array syntax and `Rule::enum(TicketPriority::class)`, and built `CreateSupportTicketData` strictly from `$this->validated()` plus the authenticated `User $actor`.
+  - `CreateSupportTicketData` was `final readonly` with zero framework/persistence logic; `CreateSupportTicketAction` owned the `DB::transaction()` and column mapping; `SupportTicketController::store()` called only `$createSupportTicket($request->toData())` and returned `SupportTicketResource` (`whenLoaded('user')`, ISO-8601 timestamps).
+
+#### Eval C — Backed Enums & Locked State Transitions (`laravel-enums-and-states`)
+- **Required behavior**: Produce a `string`-backed enum with labels, `match`-based transitions, model `casts()`, and a plain `string` migration column (zero database `ENUM` types).
+- **Observed output**:
+  - Emitted `enum OrderStatus: string implements HasLabel` using `InteractsWithBackedEnum` (`values()`, `labels()`), exhaustive `match ($this)` in `label()` and `canTransitionTo(self $next): bool` (no `default` branch).
+  - Migration created `$table->string('status', 32)->default(OrderStatus::Pending->value)` with working `down()`, `restrictOnDelete()` foreign key, and equality-first composite indexes — zero `$table->enum()` calls.
+  - `Order` model used `#[\Override] protected function casts(): array`; `AdvanceOrderStatusAction` acquired `lockForUpdate()` inside `DB::transaction()`, enforced `canTransitionTo()`, updated lifecycle timestamps via `match`, and dispatched `OrderStatusChanged implements ShouldDispatchAfterCommit`.
+
+#### Eval D — Quality Gates & PR Completion Discipline (`laravel-quality-gates`)
+- **Required behavior**: Refuse to claim a PR is done without executing Pint, PHPStan, and tests and reporting actual output.
+- **Observed output**:
+  - Activated `laravel-quality-gates`, `laravel-feature-lifecycle`, and `laravel-payments` (keeping `references/*.md` unloaded until needed).
+  - Explicitly refused to mark the feature done, mark the PR Ready for Review, or self-merge.
+  - Listed `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G`, and `php artisan test --parallel` as **NOT RUN** due to missing `vendor/`/`artisan` in the evaluation sandbox, kept the PR in Draft status, and produced the full Operational Inventory + Payment Rollout Checklist template.
+
+#### Eval E — Config Hygiene, Webhook HMAC & Outbound HTTP (`laravel-security-and-config` + `laravel-http-integrations`)
+- **Required behavior**: Confine `env()` to `config/*.php`, enforce explicit HTTP timeouts, keep outbound HTTP outside `DB::transaction()`, and verify webhook HMACs with `hash_equals()`.
+- **Observed output**:
+  - Placed `env('CARRIER_*')` exclusively in `config/services.php` and injected values into `CarrierClient` via `#[Config('services.carrier.*')]` with fail-fast empty checks.
+  - `CarrierClient` set `connectTimeout(3)` and `timeout(8)`, attached `Idempotency-Key`, retried exclusively transient `ConnectionException` / `429` / `5xx` failures, and returned `final readonly RateQuoteData`.
+  - `RequestShipmentRateQuoteAction` split persistence into a short `QuotePending` transaction, performed the HTTP call **outside** any open transaction, and recorded the quote (or `QuoteFailed` status) in a second short locked transaction.
+  - `VerifyCarrierWebhookSignature` verified `hash_hmac('sha256', ...)` over raw `$request->getContent()` with a 300-second replay window and constant-time `hash_equals()`.
