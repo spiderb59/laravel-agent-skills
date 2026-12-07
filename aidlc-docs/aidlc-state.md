@@ -13,8 +13,8 @@
 | **U4** | `laravel-enums-and-states` | `completed` | `978f3e7` |
 | **U5** | `laravel-eloquent` + `laravel-migrations` | `completed` | `21ccb02` |
 | **U6** | `laravel-defensive-sync` + `laravel-translatable-models` | `completed` | `50536b9` |
-| **U7** | `laravel-authorization` + `laravel-security-and-config` | `completed` | *(recorded on commit)* |
-| **U8** | `laravel-api-design` + `laravel-http-integrations` | `pending` | — |
+| **U7** | `laravel-authorization` + `laravel-security-and-config` | `completed` | `a0ca0c2` |
+| **U8** | `laravel-api-design` + `laravel-http-integrations` | `completed` | *(recorded on commit)* |
 | **U9** | `laravel-payments` + `laravel-queues-and-jobs` | `pending` | — |
 | **U10** | `laravel-files-and-uploads` + `laravel-caching-and-locks` + `laravel-notifications-and-mail` | `pending` | — |
 | **U11** | `laravel-testing` + `laravel-feature-lifecycle` | `pending` | — |
