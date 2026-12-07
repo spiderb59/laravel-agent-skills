@@ -1,0 +1,23 @@
+{
+  "name": "laravel-agent-skills",
+  "owner": {
+    "name": "spiderb59",
+    "url": "https://github.com/spiderb59"
+  },
+  "metadata": {
+    "description": "Universal agent skills for PHP 8.3+ and Laravel 12-13 development"
+  },
+  "plugins": [
+    {
+      "name": "laravel-agent-skills",
+      "source": "./",
+      "description": "Universal agent skills for Laravel/PHP: architecture, Eloquent, DTOs, enums, security, integrations, testing, and quality gates.",
+      "version": "1.0.0",
+      "author": {
+        "name": "spiderb59",
+        "url": "https://github.com/spiderb59"
+      },
+      "category": "development"
+    }
+  ]
+}

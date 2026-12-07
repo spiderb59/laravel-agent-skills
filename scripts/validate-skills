@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Validate SKILL.md structure, routing frontmatter, links, and plugin manifests."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+FIRST_OR_SECOND_PERSON_RE = re.compile(r"\b(i|we|my|our|you|your|yours)\b", re.IGNORECASE)
+ROUTING_CUE_RE = re.compile(r"\b(use when|triggers? on|activate when|load when)\b", re.IGNORECASE)
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+BANNED_CODE_TOKENS_RE = re.compile(
+    r"(//\s*TODO\b|//\s*\.\.\.|#\s*TODO\b|\bclass\s+(?:Foo|Bar|Baz)\b|\bfunction\s+(?:foo|bar|baz)\b)"
+)
+ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata"}
+
+
+def parse_frontmatter(text: str) -> tuple[dict[str, str], str, list[str]]:
+    errors: list[str] = []
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, text, ["missing opening YAML frontmatter delimiter '---' on line 1"]
+
+    end_idx: int | None = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+
+    if end_idx is None:
+        return {}, text, ["missing closing YAML frontmatter delimiter '---'"]
+
+    fm_lines = lines[1:end_idx]
+    body = "\n".join(lines[end_idx + 1 :])
+
+    data: dict[str, str] = {}
+    current_key: str | None = None
+    multiline_mode: str | None = None
+    buffer: list[str] = []
+
+    def flush() -> None:
+        nonlocal current_key, multiline_mode, buffer
+        if current_key is not None:
+            joiner = " " if multiline_mode in {">", ">-"} else "\n"
+            data[current_key] = joiner.join(part.strip() for part in buffer if part.strip()).strip()
+        current_key = None
+        multiline_mode = None
+        buffer = []
+
+    for raw in fm_lines:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if current_key is not None and (raw.startswith("  ") or raw.startswith("\t")):
+            buffer.append(raw)
+            continue
+
+        flush()
+        if ":" not in raw:
+            errors.append(f"malformed frontmatter line: {raw!r}")
+            continue
+        key, val = raw.split(":", 1)
+        key = key.strip()
+        val = val.strip()
+        if key not in ALLOWED_FRONTMATTER_KEYS:
+            errors.append(
+                f"non-portable frontmatter key {key!r}; allowed: {sorted(ALLOWED_FRONTMATTER_KEYS)}"
+            )
+        if val in {">", ">-", "|", "|-"}:
+            current_key = key
+            multiline_mode = val
+            buffer = []
+        else:
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
+                val = val[1:-1]
+            data[key] = val
+
+    flush()
+    return data, body, errors
+
+
+def validate_manifests(repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    required_manifests = [
+        repo_root / "plugin.json",
+        repo_root / ".claude-plugin" / "plugin.json",
+        repo_root / ".claude-plugin" / "marketplace.json",
+        repo_root / ".cursor-plugin" / "plugin.json",
+        repo_root / ".cursor-plugin" / "marketplace.json",
+    ]
+
+    versions: set[str] = set()
+    for path in required_manifests:
+        if not path.is_file():
+            errors.append(f"missing manifest: {path.relative_to(repo_root)}")
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"invalid JSON in {path.relative_to(repo_root)}: {exc}")
+            continue
+
+        if not isinstance(payload, dict) or not payload.get("name"):
+            errors.append(f"{path.relative_to(repo_root)}: missing top-level 'name'")
+
+        if path.name == "plugin.json":
+            for field in ("version", "description", "author"):
+                if not payload.get(field):
+                    errors.append(f"{path.relative_to(repo_root)}: missing '{field}'")
+            if isinstance(payload.get("version"), str):
+                versions.add(payload["version"])
+        elif path.name == "marketplace.json":
+            plugins = payload.get("plugins")
+            if not isinstance(plugins, list) or not plugins:
+                errors.append(f"{path.relative_to(repo_root)}: 'plugins' must be a non-empty list")
+            else:
+                for entry in plugins:
+                    source = entry.get("source", "")
+                    source_path = (repo_root / source).resolve()
+                    if not source_path.is_dir():
+                        errors.append(
+                            f"{path.relative_to(repo_root)}: plugin source {source!r} does not exist"
+                        )
+                    if isinstance(entry.get("version"), str):
+                        versions.add(entry["version"])
+
+    if len(versions) > 1:
+        errors.append(f"manifest version mismatch across plugin files: {sorted(versions)}")
+
+    return errors
+
+
+def validate_skill(skill_dir: Path, repo_root: Path, strict: bool) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    rel = skill_dir.relative_to(repo_root)
+    skill_md = skill_dir / "SKILL.md"
+
+    if not skill_md.is_file():
+        return [f"{rel}: missing SKILL.md"], warnings
+
+    text = skill_md.read_text(encoding="utf-8")
+    fm, body, fm_errors = parse_frontmatter(text)
+    for err in fm_errors:
+        errors.append(f"{rel}/SKILL.md: {err}")
+
+    name = fm.get("name", "")
+    if not name:
+        errors.append(f"{rel}/SKILL.md: missing 'name' in frontmatter")
+    else:
+        if name != skill_dir.name:
+            errors.append(
+                f"{rel}/SKILL.md: frontmatter name {name!r} does not match folder {skill_dir.name!r}"
+            )
+        if len(name) > 64 or not SKILL_NAME_RE.match(name):
+            errors.append(f"{rel}/SKILL.md: invalid skill name {name!r}")
+
+    desc = fm.get("description", "")
+    if not desc:
+        errors.append(f"{rel}/SKILL.md: missing 'description' in frontmatter")
+    else:
+        if len(desc) < 60:
+            errors.append(
+                f"{rel}/SKILL.md: description too short ({len(desc)} chars); write a full routing contract"
+            )
+        if len(desc) > 1024:
+            errors.append(f"{rel}/SKILL.md: description exceeds 1024 chars ({len(desc)})")
+        pronoun_match = FIRST_OR_SECOND_PERSON_RE.search(desc)
+        if pronoun_match:
+            errors.append(
+                f"{rel}/SKILL.md: description must be third-person (found {pronoun_match.group(0)!r})"
+            )
+        if not ROUTING_CUE_RE.search(desc):
+            errors.append(
+                f"{rel}/SKILL.md: description must specify when to activate (e.g., 'Use when ...' / 'Triggers on ...')"
+            )
+
+    body_lines = body.strip("\n").splitlines() if body.strip() else []
+    line_count = len(body_lines)
+    if line_count >= 500:
+        errors.append(f"{rel}/SKILL.md: body has {line_count} lines (hard limit is < 500)")
+    elif line_count > 300:
+        msg = f"{rel}/SKILL.md: body has {line_count} lines (target budget is <= 300)"
+        if strict:
+            errors.append(msg)
+        else:
+            warnings.append(msg)
+
+    if line_count < 40:
+        errors.append(f"{rel}/SKILL.md: body too short ({line_count} lines)")
+
+    in_fence = False
+    code_lines: list[tuple[int, str]] = []
+    non_code_lines: list[str] = []
+    full_lines = text.splitlines()
+    fm_offset = len(full_lines) - len(body.splitlines())
+
+    for idx, line in enumerate(body.splitlines(), start=fm_offset + 1):
+        stripped = line.lstrip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            code_lines.append((idx, line))
+        else:
+            non_code_lines.append(line)
+
+    if in_fence:
+        errors.append(f"{rel}/SKILL.md: unclosed fenced code block")
+
+    for line_no, code_line in code_lines:
+        token_match = BANNED_CODE_TOKENS_RE.search(code_line)
+        if token_match:
+            errors.append(
+                f"{rel}/SKILL.md:{line_no}: placeholder or toy identifier {token_match.group(0)!r} in code block"
+            )
+
+    headings_lower = [
+        line.strip().lower() for line in non_code_lines if line.lstrip().startswith("#")
+    ]
+    if not any("anti-pattern" in h for h in headings_lower):
+        errors.append(f"{rel}/SKILL.md: missing an 'Anti-Patterns' section heading")
+    if not any("checklist" in h for h in headings_lower):
+        errors.append(f"{rel}/SKILL.md: missing a 'Checklist' section heading")
+
+    linked_refs: set[Path] = set()
+    non_code_body = "\n".join(non_code_lines)
+    for raw_target in MD_LINK_RE.findall(non_code_body):
+        target = raw_target.split("#", 1)[0].strip()
+        if not target or target.startswith(("http://", "https://", "mailto:")):
+            continue
+        resolved = (skill_dir / target).resolve()
+        if not resolved.exists():
+            errors.append(f"{rel}/SKILL.md: broken relative link {raw_target!r}")
+            continue
+        try:
+            rel_to_skill = resolved.relative_to(skill_dir.resolve())
+            if len(rel_to_skill.parts) > 2:
+                errors.append(
+                    f"{rel}/SKILL.md: reference {target!r} exceeds max 1 subdirectory depth"
+                )
+            linked_refs.add(resolved)
+        except ValueError:
+            pass
+
+    refs_dir = skill_dir / "references"
+    if refs_dir.is_dir():
+        for child in sorted(refs_dir.rglob("*")):
+            if child.is_dir():
+                errors.append(
+                    f"{child.relative_to(repo_root)}: nested subdirectories inside references/ are not allowed"
+                )
+            elif child.is_file():
+                if child.resolve() not in linked_refs:
+                    errors.append(
+                        f"{child.relative_to(repo_root)}: reference file is not linked from {rel}/SKILL.md"
+                    )
+
+    return errors, warnings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Treat warnings (such as >300 body lines) as errors.",
+    )
+    parser.add_argument(
+        "--min-skills",
+        type=int,
+        default=0,
+        help="Minimum number of validated skills required to pass.",
+    )
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parent.parent
+    all_errors = validate_manifests(repo_root)
+    all_warnings: list[str] = []
+
+    skills_root = repo_root / "skills"
+    skill_dirs: list[Path] = []
+    if skills_root.is_dir():
+        skill_dirs = sorted(p for p in skills_root.iterdir() if p.is_dir() and not p.name.startswith("."))
+
+    if len(skill_dirs) < args.min_skills:
+        all_errors.append(
+            f"expected at least {args.min_skills} skill(s) in skills/, found {len(skill_dirs)}"
+        )
+
+    for skill_dir in skill_dirs:
+        errs, warns = validate_skill(skill_dir, repo_root, strict=args.strict)
+        all_errors.extend(errs)
+        all_warnings.extend(warns)
+
+    for warn in all_warnings:
+        print(f"WARN:  {warn}", file=sys.stderr)
+    for err in all_errors:
+        print(f"ERROR: {err}", file=sys.stderr)
+
+    if all_errors:
+        print(
+            f"\nValidation FAILED: {len(all_errors)} error(s), {len(all_warnings)} warning(s) "
+            f"across {len(skill_dirs)} skill(s) and 5 plugin manifests.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(
+        f"Validation PASSED: {len(skill_dirs)} skill(s) and 5 plugin manifests verified "
+        f"({len(all_warnings)} warning(s))."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

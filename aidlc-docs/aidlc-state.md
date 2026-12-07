@@ -1,0 +1,22 @@
+# AIDLC Execution State
+
+- **Repository**: `spiderb59/laravel-agent-skills`
+- **Target Baseline**: PHP 8.3 / Laravel 12–13 (PHP 8.4 & Laravel 13 attributes version-gated)
+- **Branch Strategy**: Single feature branch (`feat/universal-laravel-skills`) off `main`, one atomic commit per unit, single pull request merged only by repository owner.
+
+| Unit | Scope | Status | Commit |
+| :--- | :--- | :--- | :--- |
+| **U0** | Repository scaffold, cross-agent manifests, `docs/decisions.md`, validator & CI, AIDLC docs | `completed` | *(recorded on commit)* |
+| **U1** | `laravel-php-style` | `pending` | — |
+| **U2** | `laravel-architecture` | `pending` | — |
+| **U3** | `laravel-requests-and-dtos` | `pending` | — |
+| **U4** | `laravel-enums-and-states` | `pending` | — |
+| **U5** | `laravel-eloquent` + `laravel-migrations` | `pending` | — |
+| **U6** | `laravel-defensive-sync` + `laravel-translatable-models` | `pending` | — |
+| **U7** | `laravel-authorization` + `laravel-security-and-config` | `pending` | — |
+| **U8** | `laravel-api-design` + `laravel-http-integrations` | `pending` | — |
+| **U9** | `laravel-payments` + `laravel-queues-and-jobs` | `pending` | — |
+| **U10** | `laravel-files-and-uploads` + `laravel-caching-and-locks` + `laravel-notifications-and-mail` | `pending` | — |
+| **U11** | `laravel-testing` + `laravel-feature-lifecycle` | `pending` | — |
+| **U12** | `laravel-quality-gates` + `references/{phpstan.md,phpdoc.md,pint.md}` | `pending` | — |
+| **U13** | Validation, universality grep, behavioral evals (`docs/evals.md`), final release docs & PR | `pending` | — |

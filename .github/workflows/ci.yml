@@ -1,0 +1,23 @@
+name: Validate Skills
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+      - "unit-**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate SKILL.md structure & plugin manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run skill and manifest validator
+        run: python3 scripts/validate-skills --strict --min-skills 20

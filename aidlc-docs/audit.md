@@ -1,0 +1,10 @@
+# AIDLC Audit Trail
+
+Short, factual log of unit milestones, architectural decisions, and gate approvals.
+
+- `2026-12-07T16:00:06+09:00` **[DECISION]** Scope expanded from 15 to 20 universal backend skills by adding `laravel-security-and-config`, `laravel-http-integrations`, `laravel-files-and-uploads`, `laravel-caching-and-locks`, and `laravel-notifications-and-mail`.
+- `2026-12-07T16:00:06+09:00` **[DECISION]** Cross-agent distribution approved: root `plugin.json` (Antigravity / `agent-plugins.org`), `.claude-plugin/` (Claude Code), `.cursor-plugin/` (Cursor), alongside root `skills/<name>/SKILL.md` (`npx skills`, Laravel Boost `.ai/skills/`, GitHub Copilot, Codex, Windsurf).
+- `2026-12-07T16:00:06+09:00` **[DECISION]** Delivery workflow adjusted per owner directive: commit atomically per unit onto a single branch (`feat/universal-laravel-skills`) and open a single PR against `main` (merging remains owner gate act).
+- `2026-12-07T16:04:21+09:00` **[GATE]** Implementation plan (`U0`–`U13`) approved by owner.
+- `2026-12-07T16:05:00+09:00` **[U0 START]** Initialized local `main` with MIT `LICENSE`, branched `feat/universal-laravel-skills`, and began scaffolding manifests, `docs/decisions.md`, `README.md`, `CHANGELOG.md`, `scripts/validate-skills`, and `.github/workflows/ci.yml`.
+- `2026-12-07T16:07:00+09:00` **[U0 COMPLETE]** Verified 5 cross-agent manifests and validator script via `python3 scripts/validate-skills --strict`.

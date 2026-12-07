@@ -1,0 +1,16 @@
+{
+  "name": "laravel-agent-skills",
+  "displayName": "Laravel Agent Skills",
+  "version": "1.0.0",
+  "description": "Universal agent skills for PHP 8.3+ and Laravel 12-13: architecture, Eloquent, DTOs, enums, defensive sync, security, HTTP integrations, testing, and quality gates.",
+  "author": {
+    "name": "spiderb59",
+    "url": "https://github.com/spiderb59"
+  },
+  "repository": "https://github.com/spiderb59/laravel-agent-skills",
+  "suggestedPrompts": [
+    "Build a store endpoint using FormRequest, input DTO, Action, and JsonResource",
+    "Audit this Eloquent query and controller for N+1 loads, authorization, and mass-assignment safety",
+    "Run Pint, PHPStan, and Pest quality gates before finalizing this pull request"
+  ]
+}
