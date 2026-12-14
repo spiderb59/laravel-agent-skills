@@ -148,7 +148,7 @@ Python 3.9+ 環境で依存パッケージなしのバリデータを実行で�
 python3 scripts/validate-skills --strict --min-skills 23
 ```
 
-汎用性監査および振る舞い評価（Behavioral Evaluations）の詳細は [`docs/evals.md`](docs/evals.md) を参照。
+汎用性監査および振る舞い評価（Behavioral Evaluations）の詳細は [`docs/evals.md`](docs/evals.md) を、横断的ルールの単一所有権一覧は [`docs/RULE_OWNERSHIP.md`](docs/RULE_OWNERSHIP.md) を参照。
 
 ## 著者について（About the Author）
 

@@ -145,7 +145,7 @@ Run the zero-dependency validator locally (requires Python 3.9+):
 python3 scripts/validate-skills --strict --min-skills 23
 ```
 
-See [`docs/evals.md`](docs/evals.md) for universality audit checks and behavioral evaluation results.
+See [`docs/evals.md`](docs/evals.md) for universality audit checks and behavioral evaluation results, and [`docs/RULE_OWNERSHIP.md`](docs/RULE_OWNERSHIP.md) for single-owner boundaries across cross-cutting rules.
 
 ## About the Author
 
