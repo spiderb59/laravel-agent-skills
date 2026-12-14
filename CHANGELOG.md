@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-14
+
+### Fixed
+
+- Updated `docs/evals.md` header, command example, and manifest version references to reflect 23 skills and `v1.1.1` while preserving the dated `v1.0.0` validator record.
+- Fixed CI `push.branches` pattern in `.github/workflows/ci.yml` from `unit-**` to `unit/**` to match slash-delimited branch naming.
+
+### Changed
+
+- Softened compatibility wording in `README.md` and `README.ja.md` from "works out of the box" to format-compatible (`SKILL.md` Agent Skills standard), noting that per-tool testing is not yet recorded.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

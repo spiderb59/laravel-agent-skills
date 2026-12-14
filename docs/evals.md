@@ -1,6 +1,8 @@
 # Validation, Universality Audit & Behavioral Evaluations
 
-This document records the structural validation, universality audit, and clean-context behavioral evaluations executed against all 20 skills in `laravel-agent-skills` (`v1.0.0`).
+This document records the structural validation, universality audit, and clean-context behavioral evaluations executed against all 23 skills in `laravel-agent-skills` (`v1.1.1`).
+
+> **Current state (`v1.1.1`)**: See Sections 4 and 5 for v1.1.0/bilingual additions; current validator output: `Validation PASSED: 23 skill(s) and 5 plugin manifests verified (0 warning(s)).`
 
 ---
 
@@ -9,17 +11,17 @@ This document records the structural validation, universality audit, and clean-c
 Command executed:
 
 ```bash
-python3 scripts/validate-skills --strict --min-skills 20
+python3 scripts/validate-skills --strict --min-skills 23
 ```
 
-Result:
+Result (recorded at `v1.0.0`, 20 skills):
 
 ```text
 Validation PASSED: 20 skill(s) and 5 plugin manifests verified (0 warning(s)).
 ```
 
 ### Verified Invariants
-- **Plugin manifests (5/5)**: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` parse cleanly with aligned version `1.0.0` and valid source paths.
+- **Plugin manifests (5/5)**: `plugin.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, and `.cursor-plugin/marketplace.json` parse cleanly with aligned version `1.1.1` and valid source paths.
 - **Frontmatter portability (20/20)**: Every `SKILL.md` uses portable `agentskills.io` keys (`name`, `description`), matches its kebab-case directory name, writes `description` in third person (`60..1024` chars), and includes explicit activation routing cues (`Use when ...` / `Triggers on ...`).
 - **Progressive-disclosure line budgets (20/20)**: Every `SKILL.md` body measures between **75 and 194 lines** (well under the `<= 300` strict target and `< 500` hard cap). All three deep-dive references under `skills/laravel-quality-gates/references/` (`phpstan.md`, `phpdoc.md`, `pint.md`) sit one directory deep and resolve cleanly from `SKILL.md`.
 - **Straight ASCII quotes in code blocks (20/20)**: `scripts/validate-skills` scans every fenced code block for smart/curly quotes (`‘`, `’`, `“`, `”`) and verified `0` occurrences.

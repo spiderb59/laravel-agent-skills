@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - "feat/**"
-      - "unit-**"
+      - "unit/**"
   pull_request:
 
 permissions:
