@@ -1,6 +1,6 @@
 # Validation, Universality Audit & Behavioral Evaluations
 
-This document records the structural validation, universality audit, and clean-context behavioral evaluations executed against all 23 skills in `laravel-agent-skills` (`v1.1.1`).
+This document records the structural validation, universality audit, and clean-context behavioral evaluations for `laravel-agent-skills`. Behavioral evaluations ran at `v1.0.0` (20 skills) and `v1.1.0` (the 3 extension skills); only the structural validator was re-run at `v1.1.1`.
 
 > **Current state (`v1.1.1`)**: See Sections 4 and 5 for v1.1.0/bilingual additions; current validator output: `Validation PASSED: 23 skill(s) and 5 plugin manifests verified (0 warning(s)).`
 

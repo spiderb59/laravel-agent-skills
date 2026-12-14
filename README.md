@@ -6,7 +6,7 @@ Universal, on-demand AI coding skills (`SKILL.md`) for **PHP 8.3+ and Laravel 12
 
 Built for any Laravel codebase — SaaS applications, JSON APIs, e-commerce stores, and internal tools. Instead of loading a multi-thousand-line style guide into every prompt, coding agents read each skill's short routing description and load the full rule set only when working on that concern.
 
-Format-compatible with agents that read the Agent Skills (`SKILL.md`) format (**Claude Code**, **Cursor**, **Antigravity**, **Laravel Boost**, **GitHub Copilot**, **OpenAI Codex**, **Windsurf**, and the **`npx skills`** CLI) — format-compatible; per-tool testing not yet recorded.
+Format-compatible with any agent that reads the Agent Skills (`SKILL.md`) format. Per-tool testing is not yet recorded; expected to work with Claude Code and Cursor.
 
 ---
 

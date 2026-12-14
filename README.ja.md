@@ -6,7 +6,7 @@
 
 SaaS、JSON API、EC サイト、社内ツールなど、あらゆる Laravel コードベースに適用できるよう設計されている。数千行におよぶスタイルガイドを毎回プロンプトに読み込むのではなく、コーディングエージェントが各スキルの短いルーティング説明（frontmatter）を参照し、該当する作業時のみ必要なスキル本体をロードする。
 
-Agent Skills（`SKILL.md`）形式を読み込むエージェント（**Claude Code**、**Cursor**、**Antigravity**、**Laravel Boost**、**GitHub Copilot**、**OpenAI Codex**、**Windsurf**、および **`npx skills`** CLI）と形式互換である（format-compatible; ツール別の実機検証記録は未実施）。
+Agent Skills（`SKILL.md`）形式を読み込むあらゆるエージェントと形式互換である。ツール別の実機検証記録はまだないが、Claude Code と Cursor での動作を想定している。
 
 > [!NOTE]
 > エージェントが参照する一次情報源（Single Source of Truth）は英語版の `skills/<name>/SKILL.md` である。各ディレクトリ内の `SKILL.ja.md` は日本語話者の開発者・採用担当者向けのドキュメントとして提供されている。

@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added `docs/RULE_OWNERSHIP.md` mapping every cross-cutting rule to a single owning skill and tracking follow-up trim targets, linked from `README.md` and `README.ja.md`.
 
+### Fixed
+
+- Completed `docs/RULE_OWNERSHIP.md` follow-ups (including `laravel-http-integrations` Rule 3 and `laravel-security-and-config` Rule 5), matched every `Restated in` entry 1-to-1 with a follow-up, and documented the exception policy in the intro.
+- Tightened the compatibility wording in `README.md` and `README.ja.md` to state format compatibility with `SKILL.md` agents and expected Claude Code / Cursor support without per-tool test claims.
+- Clarified in `docs/evals.md` that behavioral evaluations ran at `v1.0.0` (20 skills) and `v1.1.0` (3 extension skills), with only the structural validator re-run at `v1.1.1`.
+
 ## [1.1.1] - 2026-12-14
 
 ### Fixed
